@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebMailer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100%;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="email"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    input[type="email"]:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .link-input {
+      background: #f5f5f5;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-send:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-send:active {
+      transform: translateY(0);
+    }
+
+    .btn-clear {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-clear:hover {
+      background: #e0e0e0;
+    }
+
+    .status-message {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .status-message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .status-message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    .status-message.loading {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+      display: block;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 3px solid rgba(12, 84, 96, 0.3);
+      border-top-color: #0c5460;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .preset-links {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 10px;
+      display: block;
+      font-weight: 600;
+    }
+
+    .preset-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      padding: 8px 12px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✉️ WebMailer</h1>
+    <p class="subtitle">Send your love game link via email</p>
+
+    <form id="mailerForm">
+      <div class="form-group">
+        <label>Recipient Email</label>
+        <input type="email" id="recipientEmail" placeholder="your-girlfriend@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="subject" placeholder="e.g., Play this game 💕" value="Play this game 💕" />
+      </div>
+
+      <div class="form-group">
+        <label>Message</label>
+        <textarea id="message" placeholder="Write your message here...">Hey, I made something for you. Click the link below and play the game! 💕</textarea>
+        <div class="char-count"><span id="charCount">0</span>/500</div>
+      </div>
+
+      <div class="form-group">
+        <label>Game Link</label>
+        <div class="preset-links">
+          <span class="preset-label">Quick Links:</span>
+          <div class="preset-buttons">
+            <button type="button" class="preset-btn" onclick="setLink('https://grandline25.github.io/love-game/')">Love Game</button>
+            <button type="button" class="preset-btn" onclick="setLink('https://grandline25.github.io/calculator/')">Calculator</button>
+            <button type="button" class="preset-btn" onclick="setLink('https://grandline25.github.io/world-clock/')">World Clock</button>
+          </div>
+        </div>
+        <input type="text" id="gameLink" class="link-input" placeholder="https://grandline25.github.io/love-game/" value="https://grandline25.github.io/love-game/" required />
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn-send">Send Email</button>
+        <button type="button" class="btn-clear" onclick="clearForm()">Clear</button>
+      </div>
+
+      <div id="statusMessage" class="status-message"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('mailerForm');
+    const messageTextarea = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    const statusMessage = document.getElementById('statusMessage');
+
+    // Character counter
+    messageTextarea.addEventListener('input', () => {
+      charCount.textContent = messageTextarea.value.length;
+    });
+
+    // Set link from preset buttons
+    function setLink(url) {
+      document.getElementById('gameLink').value = url;
+    }
+
+    // Clear form
+    function clearForm() {
+      form.reset();
+      charCount.textContent = '0';
+      statusMessage.className = 'status-message';
+      statusMessage.textContent = '';
+    }
+
+    // Handle form submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const recipientEmail = document.getElementById('recipientEmail').value;
+      const subject = document.getElementById('subject').value;
+      const message = document.getElementById('message').value;
+      const gameLink = document.getElementById('gameLink').value;
+
+      // Show loading state
+      statusMessage.className = 'status-message loading';
+      statusMessage.innerHTML = '<span class="loading-spinner"></span>Sending email...';
+
+      try {
+        // Send to backend API
+        const response = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            to: recipientEmail,
+            subject: subject,
+            message: message,
+            link: gameLink
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          statusMessage.className = 'status-message success';
+          statusMessage.innerHTML = '✅ Email sent successfully! Check your inbox.';
+          clearForm();
+          form.reset();
+        } else {
+          statusMessage.className = 'status-message error';
+          statusMessage.textContent = `❌ Error: ${data.error || 'Failed to send email'}`;
+        }
+      } catch (error) {
+        statusMessage.className = 'status-message error';
+        statusMessage.textContent = `❌ Error: ${error.message}`;
+      }
+
+      // Auto-hide success message after 5 seconds
+      if (statusMessage.classList.contains('success')) {
+        setTimeout(() => {
+          statusMessage.className = 'status-message';
+        }, 5000);
+      }
+    });
+  </script>
+</body>
+</html>
